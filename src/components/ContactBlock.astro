@@ -1,0 +1,71 @@
+---
+import { t, type Lang } from '../i18n/ui'
+import { site } from '../data/site'
+
+interface Props {
+  lang: Lang
+  /** h1 sur la page Contact, h2 ailleurs. */
+  as?: 'h1' | 'h2'
+}
+
+const { lang, as: Heading = 'h2' } = Astro.props
+const ui = t(lang)
+const words = ui.contact.title.split(' ')
+const cut = Math.ceil(words.length / 2)
+---
+
+<div class="contact">
+  <Heading class="title">
+    {words.slice(0, cut).join(' ')}{' '}<span class="glow">{words.slice(cut).join(' ')}</span>
+  </Heading>
+  <p class="lede">{ui.contact.lede}</p>
+  <div class="actions">
+    <a class="cta" href={`mailto:${site.email}`}><span class="dia fill" aria-hidden="true"></span>{ui.contact.cta}</a>
+    <ul class="socials hud-text">
+      {
+        site.socials.map((social) => (
+          <li>
+            <a href={social.href} rel="me noopener">
+              {social.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .title {
+    font-weight: 200;
+    font-size: clamp(2.6rem, 8vw, 8.5rem);
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .glow {
+    display: block;
+    color: #fff;
+    text-shadow:
+      0 0 24px rgb(200 220 255 / 0.45),
+      0 0 60px rgb(200 220 255 / 0.2);
+  }
+
+  .lede {
+    max-width: 46ch;
+    margin-top: 28px;
+    font-weight: 300;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--ash);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+    margin-top: 48px;
+  }
+</style>

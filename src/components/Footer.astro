@@ -1,0 +1,79 @@
+---
+import { t, type Lang } from '../i18n/ui'
+import { site } from '../data/site'
+
+interface Props {
+  lang: Lang
+}
+
+const ui = t(Astro.props.lang)
+---
+
+<footer class="site-foot">
+  <p class="motto">{ui.tagline}</p>
+  <div class="row">
+    <span class="name">{site.name} · MMXXVI</span>
+    <ul class="socials hud-text">
+      {
+        site.socials.map((social) => (
+          <li>
+            <a href={social.href} rel="me noopener">
+              {social.label}
+            </a>
+          </li>
+        ))
+      }
+      <li><a href={`mailto:${site.email}`}>E-mail</a></li>
+    </ul>
+    <span class="hud-text built">{ui.footer.built}</span>
+  </div>
+</footer>
+
+<style>
+  .site-foot {
+    max-width: 1480px;
+    margin: 20vh auto 0;
+    padding: 0 var(--gutter) 28px;
+  }
+
+  .motto {
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+
+  .name {
+    font-size: 13px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--ash);
+  }
+
+  .built {
+    color: var(--dim);
+  }
+
+  @media (max-width: 720px) {
+    .motto {
+      letter-spacing: 0.2em;
+    }
+
+    .row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

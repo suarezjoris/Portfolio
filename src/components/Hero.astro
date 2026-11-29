@@ -1,0 +1,300 @@
+---
+import { t, type Lang } from '../i18n/ui'
+import { site } from '../data/site'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const ui = t(lang)
+const [first, last] = site.name.split(' ')
+---
+
+<section class="hero" data-hero>
+  <canvas class="stage" data-stage aria-hidden="true"></canvas>
+  <div class="fallback-orb" aria-hidden="true"></div>
+  <span class="shard" data-shard aria-hidden="true"></span>
+
+  <div class="coords hud-text" aria-hidden="true">
+    <span data-reveal>{site.location.coords}</span>
+    <span data-reveal>{site.location.city} · <span data-clock>--:--:--</span></span>
+  </div>
+
+  <div class="brand-wrap">
+    <h1 class="brand">
+      <span class="half l" data-scramble data-reveal>{first}</span><span class="sr-only"> </span><span
+        class="half r"
+        data-scramble
+        data-reveal>{last}</span
+      >
+    </h1>
+    <p class="role hud-text" data-reveal>{ui.role} · {ui.since.split('·')[0].trim().toLowerCase()}</p>
+  </div>
+
+  <div class="band" data-reveal>
+    <span class="left hud-text dispo"><span class="dia fill" aria-hidden="true"></span>{ui.availableLong}</span>
+    <span class="motto">{ui.tagline.replace(/\.$/, '')}</span>
+    <span class="right hud-text" aria-hidden="true"
+      >{ui.scroll} <span data-scroll>000</span>% · FPS <span data-fps>--</span></span
+    >
+  </div>
+</section>
+
+<script>
+  import { initSignal } from '../scripts/scenes/signal'
+  initSignal()
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: clip;
+    background: radial-gradient(ellipse at 50% 42%, #0d1015 0%, var(--void) 62%);
+  }
+
+  /* Halo et grille AU-DESSUS du canvas opaque, en mode « screen » (ils n'assombrissent rien). */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background-image:
+      radial-gradient(ellipse at 50% 42%, rgb(22 28 38 / 0.9) 0%, transparent 62%),
+      linear-gradient(to right, rgb(232 236 242 / 0.06) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      calc(100% / 12) 100%;
+    mask-image: radial-gradient(ellipse at 50% 45%, #000 25%, transparent 80%);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 45%, transparent 50%, rgb(0 0 0 / 0.75));
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .fallback-orb {
+    display: none;
+  }
+
+  .hero.no-webgl .stage {
+    display: none;
+  }
+
+  .hero.no-webgl .fallback-orb {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    z-index: 1;
+    display: block;
+    width: min(52vh, 72vw);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, rgb(230 240 255 / 0.95) 0 3%, rgb(200 220 255 / 0.25) 9%, transparent 30%),
+      repeating-radial-gradient(circle, transparent 0 11%, rgb(220 232 255 / 0.18) 11.5% 12%);
+  }
+
+  /* La ligne de lumière verticale. */
+  .shard {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: 2;
+    width: 1px;
+    translate: -0.5px 0;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(232 240 255 / 0.9) 18%,
+      rgb(232 240 255 / 0.9) 82%,
+      transparent
+    );
+    box-shadow:
+      0 0 10px 1px rgb(190 215 255 / 0.55),
+      0 0 40px 2px rgb(190 215 255 / 0.22);
+    pointer-events: none;
+  }
+
+  :global(.intro-done) .shard {
+    opacity: 0.28;
+  }
+
+  .coords {
+    position: absolute;
+    top: calc(var(--header-h) - 6px);
+    right: var(--gutter);
+    left: var(--gutter);
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    color: var(--dim);
+  }
+
+  .brand-wrap {
+    position: absolute;
+    right: 0;
+    bottom: clamp(72px, 12vh, 128px);
+    left: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
+  }
+
+  .brand {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(28px, 4vw, 72px);
+    width: 100%;
+    font-weight: 300;
+    font-size: clamp(1.7rem, 5.4vw, 5.8rem);
+    line-height: 1;
+    letter-spacing: 0.42em;
+    text-transform: uppercase;
+    animation: glitch 7s steps(1) 3s infinite;
+  }
+
+  .half.l {
+    margin-right: -0.42em;
+    text-align: right;
+  }
+
+  .role {
+    letter-spacing: 0.3em;
+    color: var(--ash);
+  }
+
+  /* Décalage RGB bref et rare. */
+  @keyframes glitch {
+    0%,
+    91%,
+    94%,
+    100% {
+      text-shadow: none;
+      transform: none;
+    }
+    92% {
+      text-shadow:
+        -2px 0 rgb(255 70 70 / 0.55),
+        2px 0 rgb(70 200 255 / 0.55);
+      transform: translateX(1px);
+    }
+    93% {
+      text-shadow:
+        2px 0 rgb(255 70 70 / 0.5),
+        -2px 0 rgb(70 200 255 / 0.5);
+      transform: translateX(-1px);
+    }
+  }
+
+  /* Bandeau givré, texte en or : le seul or du hero. */
+  .band {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    height: 46px;
+    padding: 0 var(--gutter);
+    border-top: 1px solid var(--line);
+    background: rgb(10 11 13 / 0.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .band .left {
+    justify-self: start;
+  }
+
+  .band .right {
+    justify-self: end;
+    color: var(--dim);
+  }
+
+  .dispo {
+    display: inline-flex;
+    align-items: center;
+    color: var(--bone);
+  }
+
+  .dispo .dia {
+    color: var(--gold);
+  }
+
+  .motto {
+    margin-right: -0.5em;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--gold);
+  }
+
+  @media (max-width: 1100px) {
+    .band .left,
+    .band .right {
+      display: none;
+    }
+
+    .band {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .coords {
+      top: calc(var(--header-h) - 4px);
+    }
+
+    .brand {
+      column-gap: 18px;
+      letter-spacing: 0.3em;
+    }
+
+    .half.l {
+      margin-right: -0.3em;
+    }
+
+    .role {
+      letter-spacing: 0.18em;
+      font-size: 10px;
+    }
+
+    .band {
+      height: 40px;
+    }
+
+    .motto {
+      margin-right: -0.16em;
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+    }
+  }
+</style>

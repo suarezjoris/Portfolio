@@ -1,0 +1,38 @@
+---
+import Site from '../layouts/Site.astro'
+import SectionHead from '../components/SectionHead.astro'
+import LabCards from '../components/LabCards.astro'
+import { t, type Lang } from '../i18n/ui'
+import { archive, demos, live } from '../data/lab'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const ui = t(lang)
+const pad = (n: number) => String(n).padStart(2, '0')
+---
+
+<Site lang={lang} route="lab" title={ui.lab.title.replace(/\.$/, '')} description={ui.lab.lede}>
+  <header class="page-head">
+    <span class="kicker hud-text">{ui.lab.tag}</span>
+    <h1>{ui.lab.title}</h1>
+    <p class="lede">{ui.lab.lede}</p>
+  </header>
+
+  <section class="sec">
+    <SectionHead index="01" label={ui.lab.demos} count={pad(demos.length)} />
+    <LabCards lang={lang} items={demos} prefix="D" />
+  </section>
+
+  <section class="sec">
+    <SectionHead index="02" label={ui.lab.live} count={pad(live.length)} />
+    <LabCards lang={lang} items={live} prefix="S" />
+  </section>
+
+  <section class="sec">
+    <SectionHead index="03" label={ui.lab.archive} count={pad(archive.length)} />
+    <LabCards lang={lang} items={archive} prefix="A" />
+  </section>
+</Site>

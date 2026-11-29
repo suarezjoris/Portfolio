@@ -1,0 +1,55 @@
+---
+import '../styles/global.css'
+import { withBase } from '../lib/url'
+
+// Démos plein écran du Lab : leur propre DA, juste un lien de retour.
+interface Props {
+  title: string
+}
+
+const { title } = Astro.props
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content="Démo du Lab de Joris Suarez, développeur fullstack." />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <slot />
+    <a class="back" href={withBase('/lab/')}>← Lab · Joris Suarez</a>
+    <script>
+      import { initSmoothScroll } from '../scripts/smooth'
+      initSmoothScroll()
+    </script>
+  </body>
+</html>
+
+<style>
+  .back {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    z-index: 100;
+    padding: 8px 14px;
+    border-radius: 999px;
+    translate: -50% 0;
+    background: rgb(12 12 14 / 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    font: 500 12px/1 system-ui, sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .back:hover,
+  .back:focus-visible {
+    background: #fff;
+    color: #111;
+  }
+</style>

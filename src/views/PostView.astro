@@ -1,0 +1,131 @@
+---
+import { render } from 'astro:content'
+import Site from '../layouts/Site.astro'
+import { href, t, type Lang } from '../i18n/ui'
+import { formatDate, readingMinutes, type Post } from '../lib/blog'
+
+interface Props {
+  lang: Lang
+  post: Post
+}
+
+const { lang, post } = Astro.props
+const ui = t(lang)
+const { Content } = await render(post)
+// Pas de traduction 1-pour-1 des articles : l'autre langue pointe vers son blog.
+const alternates = { fr: href('fr', 'blog'), en: href('en', 'blog') } as const
+---
+
+<Site lang={lang} route="blog" title={post.data.title} description={post.data.description} alternates={alternates}>
+  <article class="post">
+    <header class="page-head">
+      <span class="kicker hud-text">
+        {ui.blog.categories[post.data.category]}{' · '}<time datetime={post.data.date.toISOString()}
+          >{formatDate(post.data.date, ui.locale)}</time
+        >{' · '}{readingMinutes(post.body)} {ui.blog.minutes}
+      </span>
+      <h1>{post.data.title}</h1>
+      <p class="lede">{post.data.description}</p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <div class="back">
+      <a class="tag" href={href(lang, 'blog')}>{ui.blog.back}</a>
+    </div>
+  </article>
+</Site>
+
+<style>
+  .post .page-head h1 {
+    max-width: 22ch;
+    font-size: clamp(2.4rem, 6vw, 5.6rem);
+  }
+
+  .prose {
+    max-width: 46rem;
+    margin: 10vh auto 0;
+    padding: 0 var(--gutter);
+    font-weight: 300;
+    font-size: 1.15rem;
+    line-height: 1.75;
+    color: #c9ced6;
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    margin: 2.2em 0 0.6em;
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--bone);
+  }
+
+  .prose :global(h2) {
+    font-size: 1.8rem;
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol),
+  .prose :global(blockquote),
+  .prose :global(pre) {
+    margin: 0 0 1.2em;
+  }
+
+  .prose :global(ul) {
+    padding-left: 1.2em;
+    list-style: square;
+  }
+
+  .prose :global(ol) {
+    padding-left: 1.4em;
+    list-style: decimal;
+  }
+
+  .prose :global(a) {
+    color: var(--bone);
+    text-decoration-color: var(--gold);
+    text-underline-offset: 3px;
+  }
+
+  .prose :global(strong) {
+    font-weight: 500;
+    color: var(--bone);
+  }
+
+  .prose :global(blockquote) {
+    padding-left: 1.2em;
+    border-left: 1px solid var(--gold);
+    font-style: italic;
+    color: var(--ash);
+  }
+
+  .prose :global(code) {
+    font-family: var(--mono);
+    font-size: 0.88em;
+  }
+
+  .prose :global(:not(pre) > code) {
+    padding: 0.1em 0.35em;
+    background: rgb(232 236 242 / 0.07);
+  }
+
+  .prose :global(pre) {
+    padding: 18px 20px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    /* Shiki pose son fond en style inline. */
+    background-color: rgb(232 236 242 / 0.03) !important;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .back {
+    max-width: 46rem;
+    margin: 8vh auto 0;
+    padding: 0 var(--gutter);
+  }
+</style>

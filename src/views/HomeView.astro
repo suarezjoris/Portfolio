@@ -1,0 +1,97 @@
+---
+import Site from '../layouts/Site.astro'
+import Hero from '../components/Hero.astro'
+import SectionHead from '../components/SectionHead.astro'
+import Lit from '../components/Lit.astro'
+import ProjectRows from '../components/ProjectRows.astro'
+import CurrentProject from '../components/CurrentProject.astro'
+import LabCards from '../components/LabCards.astro'
+import PostCards from '../components/PostCards.astro'
+import ContactBlock from '../components/ContactBlock.astro'
+import { href, t, type Lang } from '../i18n/ui'
+import { publicProjects } from '../data/projects'
+import { demos, live } from '../data/lab'
+import { getPosts } from '../lib/blog'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const ui = t(lang)
+const posts = (await getPosts(lang)).slice(0, 3)
+const pad = (n: number) => String(n).padStart(2, '0')
+let index = 0
+const next = () => pad(++index)
+---
+
+<Site lang={lang} route="home" home>
+  <Hero lang={lang} />
+
+  <section class="sec">
+    <SectionHead index={next()} label={ui.about.tag} />
+    <Lit text={ui.about.statement} />
+    <div class="about-short">
+      <p class="bio">{ui.about.short}</p>
+      <a class="tag" href={href(lang, 'about')}>{ui.about.more} →</a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <SectionHead index={next()} label={ui.works.tag} count={`${pad(publicProjects.length + 1)} ${ui.works.entries}`} />
+    <CurrentProject lang={lang} />
+    <ProjectRows lang={lang} projects={publicProjects} />
+    <a class="tag more-link" href={href(lang, 'works')}>{ui.works.all} →</a>
+  </section>
+
+  <section class="sec">
+    <SectionHead index={next()} label={ui.lab.tag} />
+    <p class="lede">{ui.lab.lede}</p>
+    <LabCards lang={lang} items={[...demos, live[0]]} prefix="L" />
+    <a class="tag more-link" href={href(lang, 'lab')}>{ui.lab.explore} →</a>
+  </section>
+
+  {
+    posts.length > 0 && (
+      <section class="sec">
+        <SectionHead index={next()} label={ui.blog.tag} />
+        <p class="lede">{ui.blog.short}</p>
+        <PostCards lang={lang} posts={posts} />
+        <a class="tag more-link" href={href(lang, 'blog')}>
+          {ui.blog.readBlog} →
+        </a>
+      </section>
+    )
+  }
+
+  <section class="sec">
+    <SectionHead index={next()} label={ui.contact.tag} />
+    <ContactBlock lang={lang} />
+  </section>
+</Site>
+
+<style>
+  .about-short {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 32px;
+    margin-top: 10vh;
+  }
+
+  .lede {
+    max-width: 40ch;
+    margin-bottom: 6vh;
+    font-weight: 300;
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
+    line-height: 1.3;
+    color: var(--ash);
+  }
+
+  @media (max-width: 720px) {
+    .about-short {
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+  }
+</style>

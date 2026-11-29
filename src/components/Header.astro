@@ -1,0 +1,198 @@
+---
+import { href, navKeys, t, type Lang, type RouteKey } from '../i18n/ui'
+import { site } from '../data/site'
+
+interface Props {
+  lang: Lang
+  current?: RouteKey
+  /** Même page dans l'autre langue. */
+  alternate: string
+  /** Accueil : l'en-tête apparaît avec l'intro. */
+  intro?: boolean
+}
+
+const { lang, current, alternate, intro = false } = Astro.props
+const ui = t(lang)
+const other: Lang = lang === 'fr' ? 'en' : 'fr'
+const reveal = intro ? { 'data-reveal': '' } : {}
+const menuKeys: RouteKey[] = ['home', ...navKeys]
+const navLabel = lang === 'fr' ? 'Navigation principale' : 'Main navigation'
+const pad = (n: number) => String(n).padStart(2, '0')
+---
+
+<header class="site-header">
+  <a class="mark" href={href(lang, 'home')} aria-label={`${site.name}, ${ui.nav.home}`} {...reveal}>
+    <span class="dia fill" aria-hidden="true"></span><b>{site.initials}</b><span class="mark-sub"
+      >Portfolio · MMXXVI</span
+    >
+  </a>
+
+  <nav class="nav" aria-label={navLabel} {...reveal}>
+    {
+      navKeys.map((key) => (
+        <a class="tag" href={href(lang, key)} aria-current={current === key ? 'page' : undefined}>
+          {ui.nav[key]}
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="end" {...reveal}>
+    <a class="tag" href={alternate} hreflang={other} lang={other} title={ui.switchTo}>{other.toUpperCase()}</a>
+    <button class="tag menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>
+      {ui.menu}
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" data-menu hidden>
+  <div class="menu-top">
+    <span class="hud-text">{site.name}</span>
+    <button class="tag" type="button" data-menu-close>{ui.close}</button>
+  </div>
+  <nav aria-label={navLabel}>
+    <ol>
+      {
+        menuKeys.map((key, i) => (
+          <li>
+            <a href={href(lang, key)} aria-current={current === key ? 'page' : undefined}>
+              <span class="hud-text n">{pad(i)}</span>
+              {ui.nav[key]}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <div class="menu-foot hud-text">
+    <span>{ui.since}</span>
+    <a href={alternate} hreflang={other} lang={other}>{ui.switchTo}</a>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: var(--header-h);
+    padding: 0 var(--gutter);
+    background: linear-gradient(to bottom, rgb(5 5 6 / 0.9), rgb(5 5 6 / 0));
+    pointer-events: none;
+  }
+
+  .site-header > * {
+    pointer-events: auto;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    font: 500 10.5px/1 var(--mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ash);
+  }
+
+  .mark .dia {
+    color: var(--gold);
+  }
+
+  .mark b {
+    margin-right: 12px;
+    font: 400 15px/1 var(--display);
+    letter-spacing: 0.32em;
+    color: var(--bone);
+  }
+
+  .nav,
+  .end {
+    display: flex;
+    gap: 6px;
+  }
+
+  .menu-btn {
+    display: none;
+  }
+
+  /* ---------- Menu plein écran ---------- */
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px var(--gutter) 28px;
+    background: rgb(5 5 6 / 0.97);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .menu[hidden] {
+    display: none;
+  }
+
+  .menu-top,
+  .menu-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--dim);
+  }
+
+  .menu-foot a {
+    color: var(--ash);
+  }
+
+  .menu ol {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .menu ol a {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    padding: 6px 0;
+    font-weight: 200;
+    font-size: clamp(2.4rem, 11vw, 5rem);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--bone);
+  }
+
+  .menu ol a[aria-current='page'] {
+    color: var(--gold);
+  }
+
+  .menu .n {
+    color: var(--dim);
+  }
+
+  @media (max-width: 900px) {
+    .nav {
+      display: none;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .mark-sub {
+      display: none;
+    }
+  }
+</style>
