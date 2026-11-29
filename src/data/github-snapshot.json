@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Horizon",
+    "description": null,
+    "language": "Rust",
+    "html_url": "https://github.com/suarezjoris/Horizon",
+    "stargazers_count": 7,
+    "pushed_at": "2026-09-14T07:41:36Z",
+    "fork": false,
+    "archived": false
+  },
+  {
+    "name": "JOS",
+    "description": "J'ai deux jours pour faire une OS from scratch ",
+    "language": "C++",
+    "html_url": "https://github.com/suarezjoris/JOS",
+    "stargazers_count": 0,
+    "pushed_at": "2026-07-02T12:34:34Z",
+    "fork": false,
+    "archived": false
+  },
+  {
+    "name": "Portfolio",
+    "description": "Portfolio",
+    "language": "HTML",
+    "html_url": "https://github.com/suarezjoris/Portfolio",
+    "stargazers_count": 5,
+    "pushed_at": "2026-06-25T05:24:03Z",
+    "fork": false,
+    "archived": false
+  },
+  {
+    "name": "conventional-commits",
+    "description": null,
+    "language": null,
+    "html_url": "https://github.com/suarezjoris/conventional-commits",
+    "stargazers_count": 1,
+    "pushed_at": "2026-06-08T15:48:09Z",
+    "fork": false,
+    "archived": false
+  },
+  {
+    "name": "Peer-Drop",
+    "description": null,
+    "language": "JavaScript",
+    "html_url": "https://github.com/suarezjoris/Peer-Drop",
+    "stargazers_count": 5,
+    "pushed_at": "2026-05-27T08:46:02Z",
+    "fork": false,
+    "archived": false
+  },
+  {
+    "name": "Forshell",
+    "description": null,
+    "language": "C",
+    "html_url": "https://github.com/suarezjoris/Forshell",
+    "stargazers_count": 5,
+    "pushed_at": "2026-05-27T08:42:43Z",
+    "fork": false,
+    "archived": false
+  },
+  {
+    "name": "Lox",
+    "description": null,
+    "language": "Python",
+    "html_url": "https://github.com/suarezjoris/Lox",
+    "stargazers_count": 3,
+    "pushed_at": "2026-05-19T20:26:38Z",
+    "fork": false,
+    "archived": false
+  },
+  {
+    "name": "WingIT",
+    "description": null,
+    "language": "Python",
+    "html_url": "https://github.com/suarezjoris/WingIT",
+    "stargazers_count": 5,
+    "pushed_at": "2026-05-19T20:20:21Z",
+    "fork": false,
+    "archived": false
+  },
+  {
+    "name": "vhs",
+    "description": "Your CLI home video recorder 📼",
+    "language": null,
+    "html_url": "https://github.com/suarezjoris/vhs",
+    "stargazers_count": 3,
+    "pushed_at": "2026-05-04T10:16:35Z",
+    "fork": true,
+    "archived": false
+  }
+]

@@ -1,0 +1,79 @@
+---
+import Site from '../layouts/Site.astro'
+import ContactBlock from '../components/ContactBlock.astro'
+import { t, type Lang } from '../i18n/ui'
+import { site } from '../data/site'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const ui = t(lang)
+---
+
+<Site lang={lang} route="contact" title={ui.contact.tag} description={ui.contact.lede}>
+  <section class="page-head">
+    <span class="kicker hud-text">{ui.contact.kicker}</span>
+    <ContactBlock lang={lang} as="h1" />
+    <p class="hud-text reply">{ui.contact.reply}</p>
+  </section>
+
+  <section class="sec">
+    <dl class="facts contact-facts">
+      <div>
+        <dt class="hud-text">E-mail</dt>
+        <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+      </div>
+      <div>
+        <dt class="hud-text">{ui.contact.location}</dt>
+        <dd>{site.location.city}, {site.location.country}</dd>
+      </div>
+      <div>
+        <dt class="hud-text">{ui.available}</dt>
+        <dd><span class="dia fill gold" aria-hidden="true"></span>{ui.contact.status}</dd>
+      </div>
+      <div>
+        <dt class="hud-text">{ui.contact.elsewhere}</dt>
+        <dd class="links">
+          {
+            site.socials.map((social) => (
+              <a href={social.href} rel="me noopener">
+                {social.label}
+              </a>
+            ))
+          }
+        </dd>
+      </div>
+    </dl>
+  </section>
+</Site>
+
+<style>
+  .contact-facts dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+  }
+
+  .reply {
+    margin-top: 28px;
+    color: var(--dim);
+  }
+
+  .contact-facts .dia {
+    margin-right: 0;
+  }
+
+  .contact-facts a {
+    color: var(--bone);
+    text-decoration-color: var(--line-2);
+    text-underline-offset: 4px;
+  }
+
+  .contact-facts a:hover,
+  .contact-facts a:focus-visible {
+    text-decoration-color: var(--gold);
+  }
+</style>

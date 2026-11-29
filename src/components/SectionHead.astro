@@ -1,0 +1,17 @@
+---
+interface Props {
+  index: string
+  label: string
+  count?: string
+  /** Niveau de titre pour l'étiquette (les sections ont un vrai titre accessible). */
+  as?: 'h2' | 'h3'
+}
+
+const { index, label, count, as: Heading = 'h2' } = Astro.props
+---
+
+<header class="sec-head">
+  <Heading class="tag">{index} / {label}</Heading>
+  <span class="light-line" data-line aria-hidden="true"></span>
+  {count && <span class="hud-text count">{count}</span>}
+</header>

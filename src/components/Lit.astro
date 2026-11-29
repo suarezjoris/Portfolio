@@ -1,0 +1,14 @@
+---
+/** Phrase dont les mots s'allument un à un au scroll. */
+interface Props {
+  text: string
+  as?: 'p' | 'h2'
+}
+
+const { text, as: Tag = 'p' } = Astro.props
+const words = text.split(' ')
+---
+
+<Tag class="lit" data-light>
+  {words.map((word) => <span class="w">{word} </span>)}
+</Tag>

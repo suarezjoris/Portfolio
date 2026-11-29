@@ -1,0 +1,284 @@
+---
+import Demo from '../../layouts/Demo.astro'
+import '@fontsource-variable/unbounded'
+import '@fontsource-variable/bricolage-grotesque'
+
+const name = 'Suarez'
+const left = ['design', 'code', 'motion', 'détail']
+const right = ['interface', 'système', 'produit', 'impact']
+const marquee = 'Développeur fullstack · Depuis 2017 · Lyon · Le rare, pas le banal · '
+const statement = "Je construis le rare, pas le banal.".split(' ')
+---
+
+<Demo title="Couches · Lab · Joris Suarez">
+  <main class="a">
+    <section class="hero" data-hero>
+      <header class="corner">
+        <span><strong>Joris Suarez</strong> · Développeur fullstack</span>
+        <span class="status"><i></i>Disponible · Lyon</span>
+      </header>
+
+      <div class="title-wrap">
+        <h1 class="title" data-title>
+          <span class="sr-only">Joris Suarez, développeur fullstack</span>
+          <span class="layer" data-layer="3" aria-hidden="true">{name}</span>
+          <span class="layer" data-layer="2" aria-hidden="true">{name}</span>
+          <span class="layer" data-layer="1" aria-hidden="true">{name}</span>
+          <span class="layer front" aria-hidden="true">{name}</span>
+        </h1>
+      </div>
+
+      <div class="cols" aria-hidden="true">
+        <ul class="col">
+          {left.map((word, i) => <li data-word data-side="-1" data-i={i}>{word}</li>)}
+        </ul>
+        <ul class="col right">
+          {right.map((word, i) => <li data-word data-side="1" data-i={i}>{word}</li>)}
+        </ul>
+      </div>
+
+      <canvas class="stage" data-stage aria-hidden="true"></canvas>
+    </section>
+
+    <section class="marquee" aria-label="Développeur fullstack, depuis 2017, Lyon">
+      <div class="track" aria-hidden="true">
+        {[0, 1, 2, 3].map(() => <span>{marquee}</span>)}
+      </div>
+    </section>
+
+    <section class="statement">
+      <p data-statement>
+        {statement.map((word, i) => (
+          <span class:list={['w', { hl: i >= statement.length - 3 }]}>{word} </span>
+        ))}
+      </p>
+    </section>
+  </main>
+</Demo>
+
+<script>
+  import { initCouches } from '../../scripts/scenes/couches'
+  initCouches()
+</script>
+
+<style>
+  .a {
+    --ink: #1f2bff;
+    --lime: #c8ff2e;
+    --pink: #ff6bb5;
+    --night: #0b0b12;
+    background: var(--night);
+    color: #fff;
+    font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: clip;
+    background: var(--ink);
+  }
+
+  .corner {
+    position: absolute;
+    inset: 16px clamp(16px, 3vw, 40px) auto;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lime);
+  }
+
+  .title-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    padding-top: clamp(56px, 8vh, 96px);
+  }
+
+  .title {
+    --drop: 0.028;
+    position: relative;
+    font-family: 'Unbounded Variable', sans-serif;
+    font-weight: 900;
+    font-size: clamp(3.6rem, 15vw, 19rem);
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  .layer {
+    display: block;
+    transform: translateY(calc(var(--drop) * var(--n) * 1em));
+  }
+
+  .layer:not(.front) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .layer[data-layer='3'] {
+    --n: 3;
+    color: var(--pink);
+  }
+
+  .layer[data-layer='2'] {
+    --n: 2;
+    color: var(--ink);
+  }
+
+  .layer[data-layer='1'] {
+    --n: 1;
+    color: var(--lime);
+  }
+
+  .front {
+    --n: 0;
+    position: relative;
+    color: #fff;
+  }
+
+  .cols {
+    position: absolute;
+    inset: 0 0 -6vh;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 clamp(16px, 4vw, 72px);
+    pointer-events: none;
+  }
+
+  .col li {
+    font-weight: 500;
+    font-size: clamp(1.3rem, 5vw, 6.5rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.85);
+    user-select: none;
+  }
+
+  .col.right {
+    text-align: right;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Repli sans WebGL : une sphère en dégradé. */
+  .hero.no-webgl .stage {
+    display: none;
+  }
+
+  .hero.no-webgl::after {
+    content: '';
+    position: absolute;
+    top: 58%;
+    left: 50%;
+    z-index: 3;
+    width: min(56vh, 70vw);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--lime) 35%, #8a93ff 70%, var(--pink));
+  }
+
+  /* ---------- Bandeau ---------- */
+  .marquee {
+    overflow: clip;
+    padding: clamp(18px, 2.4vw, 32px) 0;
+    background: var(--lime);
+    color: var(--ink);
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    white-space: nowrap;
+    animation: marquee 24s linear infinite;
+  }
+
+  .track span {
+    flex-shrink: 0;
+    padding-right: 0.3em;
+    font-family: 'Unbounded Variable', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ---------- Phrase ---------- */
+  .statement {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 14vh clamp(16px, 6vw, 96px);
+  }
+
+  .statement p {
+    max-width: 15ch;
+    font-family: 'Unbounded Variable', sans-serif;
+    font-weight: 600;
+    font-size: clamp(2.2rem, 6.5vw, 6.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .hl {
+    color: var(--lime);
+  }
+
+  @media (max-width: 640px) {
+    .corner {
+      flex-direction: column;
+      gap: 4px;
+      top: 52px;
+      font-size: 12px;
+    }
+
+    .title-wrap {
+      padding-top: 110px;
+    }
+
+    .title {
+      font-size: 18vw;
+    }
+
+    .cols {
+      inset: 0 0 2vh;
+    }
+  }
+</style>

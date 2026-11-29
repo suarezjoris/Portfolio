@@ -1,0 +1,76 @@
+---
+import Site from '../layouts/Site.astro'
+import SectionHead from '../components/SectionHead.astro'
+import ProjectRows from '../components/ProjectRows.astro'
+import CurrentProject from '../components/CurrentProject.astro'
+import { t, type Lang } from '../i18n/ui'
+import { publicProjects } from '../data/projects'
+import { site } from '../data/site'
+import { getRepos, prettyName } from '../lib/github'
+import { formatDate } from '../lib/blog'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const ui = t(lang)
+const repos = await getRepos()
+const pad = (n: number) => String(n).padStart(2, '0')
+---
+
+<Site lang={lang} route="works" title={ui.works.title.replace(/\.$/, '')} description={ui.works.lede}>
+  <header class="page-head">
+    <span class="kicker hud-text">{ui.works.tag}</span>
+    <h1>{ui.works.title}</h1>
+    <p class="lede">{ui.works.lede}</p>
+  </header>
+
+  <section class="sec">
+    <SectionHead index="01" label={ui.works.current} />
+    <CurrentProject lang={lang} />
+  </section>
+
+  <section class="sec">
+    <SectionHead index="02" label={ui.works.featured} count={`${pad(publicProjects.length)} ${ui.works.entries}`} />
+    <ProjectRows lang={lang} projects={publicProjects} />
+  </section>
+
+  <section class="sec">
+    <SectionHead index="03" label={ui.works.repos} count={`${pad(repos.length)} ${ui.works.entries}`} />
+    <p class="repos-lede">{ui.works.reposLede}</p>
+    <div class="cards">
+      {
+        repos.map((repo) => (
+          <a class="card" href={repo.url} rel="noopener" data-rise>
+            <span class="card-head hud-text">
+              <span>{repo.language ?? 'Code'}</span>
+              {repo.stars > 0 ? (
+                <span title={`${repo.stars} ${ui.works.stars}`}>★ {repo.stars}</span>
+              ) : (
+                <span class="dia" aria-hidden="true" />
+              )}
+            </span>
+            <h3>{prettyName(repo.name)}</h3>
+            <p>{repo.description ?? ui.works.noDescription}</p>
+            <span class="card-foot hud-text">
+              {ui.works.updated} {formatDate(new Date(repo.pushedAt), ui.locale)}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+    <a class="tag more-link" href={`https://github.com/${site.githubUser}`} rel="me noopener"
+      >{ui.works.profile} · GitHub / {site.githubUser} →</a
+    >
+  </section>
+</Site>
+
+<style>
+  .repos-lede {
+    margin-bottom: 5vh;
+    font-weight: 300;
+    font-size: 1.2rem;
+    color: var(--ash);
+  }
+</style>

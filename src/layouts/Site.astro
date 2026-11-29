@@ -1,0 +1,130 @@
+---
+import '../styles/global.css'
+import '../styles/theme.css'
+import '@fontsource-variable/jost'
+import '@fontsource-variable/jetbrains-mono'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import { href, t, type Lang, type RouteKey } from '../i18n/ui'
+import { withBase } from '../lib/url'
+import { site } from '../data/site'
+
+interface Props {
+  lang: Lang
+  /** Titre de la page (sans le nom du site). Absent = accueil. */
+  title?: string
+  description?: string
+  route?: RouteKey
+  /** URL de cette page dans chaque langue (sinon déduites de `route`). */
+  alternates?: Record<Lang, string>
+  /** Accueil : en-tête révélé par l'intro + données structurées. */
+  home?: boolean
+  noindex?: boolean
+}
+
+const { lang, title, description, route, home = false, noindex = false } = Astro.props
+const ui = t(lang)
+const other: Lang = lang === 'fr' ? 'en' : 'fr'
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${ui.role}`
+const desc = description ?? ui.meta.description
+const alternates = Astro.props.alternates ?? {
+  fr: href('fr', route ?? 'home'),
+  en: href('en', route ?? 'home'),
+}
+const abs = (path: string) => new URL(path, Astro.site).href
+const canonical = abs(Astro.url.pathname)
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: ui.role,
+  url: abs(href(lang, 'home')),
+  email: `mailto:${site.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: site.location.city, addressCountry: 'FR' },
+  sameAs: site.socials.map((s) => s.href),
+}
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#050506" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="fr" href={abs(alternates.fr)} />
+          <link rel="alternate" hreflang="en" href={abs(alternates.en)} />
+          <link rel="alternate" hreflang="x-default" href={abs(alternates.fr)} />
+        </>
+      )
+    }
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={abs(withBase('/og.jpg'))} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'fr' ? 'en_US' : 'fr_FR'} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {home && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+    {
+      home && (
+        <script is:inline>
+          // Cache ce que l'intro révèle, sans flash au chargement. Filet : tout réapparaît après 4 s.
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.documentElement.classList.add('js-intro')
+            setTimeout(() => document.documentElement.classList.remove('js-intro'), 4000)
+          }
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip" href="#contenu">{ui.skip}</a>
+    <Header lang={lang} current={route} alternate={alternates[other]} intro={home} />
+    <main id="contenu" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cross" data-cross aria-hidden="true">
+      <span class="cx"></span>
+      <span class="cy"></span>
+      <span class="label hud-text" data-cross-label></span>
+    </div>
+
+    <script>
+      import { initSmoothScroll } from '../scripts/smooth'
+      import { initMenu } from '../scripts/menu'
+      import { initEffects } from '../scripts/effects'
+
+      initSmoothScroll()
+      initMenu()
+      initEffects()
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .js-intro [data-reveal] {
+    opacity: 0;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

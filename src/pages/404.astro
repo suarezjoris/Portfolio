@@ -1,0 +1,50 @@
+---
+import Site from '../layouts/Site.astro'
+import { href, t } from '../i18n/ui'
+
+const fr = t('fr')
+const en = t('en')
+---
+
+<Site lang="fr" title="404" description={fr.notFound.text} noindex>
+  <section class="page-head lost">
+    <span class="kicker hud-text">404 · {en.notFound.title}</span>
+    <h1>{fr.notFound.title}</h1>
+    <p class="lede">{fr.notFound.text} <span lang="en">{en.notFound.text}</span></p>
+    <div class="links">
+      <a class="cta" href={href('fr', 'home')}><span class="dia fill" aria-hidden="true"></span>{fr.notFound.back}</a>
+      <a class="tag" href={href('en', 'home')} lang="en">{en.notFound.back}</a>
+    </div>
+    <span class="shard" aria-hidden="true"></span>
+  </section>
+</Site>
+
+<style>
+  .lost {
+    min-height: 80vh;
+  }
+
+  .lede span {
+    display: block;
+    margin-top: 6px;
+    color: var(--dim);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    margin-top: 48px;
+  }
+
+  .shard {
+    position: absolute;
+    top: 0;
+    right: 18%;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgb(232 240 255 / 0.7) 30%, rgb(232 240 255 / 0.7) 70%, transparent);
+    box-shadow: 0 0 12px 1px rgb(190 215 255 / 0.4);
+  }
+</style>

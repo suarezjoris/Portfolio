@@ -1,0 +1,32 @@
+---
+import { t, routes, type Lang } from '../i18n/ui'
+import { withBase } from '../lib/url'
+import { formatDate, postSlug, readingMinutes, type Post } from '../lib/blog'
+
+interface Props {
+  lang: Lang
+  posts: Post[]
+}
+
+const { lang, posts } = Astro.props
+const ui = t(lang)
+---
+
+<div class="cards">
+  {
+    posts.map((post) => (
+      <a class="card" href={withBase(`${routes.blog[lang]}${postSlug(post)}/`)} data-rise>
+        <span class="card-head hud-text">
+          <span>{ui.blog.categories[post.data.category]}</span>
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, ui.locale)}</time>
+        </span>
+        <h3>{post.data.title}</h3>
+        <p>{post.data.description}</p>
+        <span class="card-foot hud-text">
+          {readingMinutes(post.body)} {ui.blog.minutes}
+          {post.data.draft && ' · draft'}
+        </span>
+      </a>
+    ))
+  }
+</div>

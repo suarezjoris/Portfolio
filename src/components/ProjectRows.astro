@@ -1,0 +1,31 @@
+---
+import type { Lang } from '../i18n/ui'
+import type { Project } from '../data/projects'
+
+interface Props {
+  lang: Lang
+  projects: Project[]
+}
+
+const { lang, projects } = Astro.props
+const pad = (n: number) => String(n).padStart(2, '0')
+---
+
+<ol class="rows">
+  {
+    projects.map((project, i) => {
+      const Row = project.href ? 'a' : 'div'
+      return (
+        <li data-rise>
+          <Row class="row" href={project.href}>
+            <span class="n hud-text">{pad(i + 1)}</span>
+            <span class="name">{project.name}</span>
+            <span class="what">{project.what[lang]}</span>
+            <span class="tech hud-text">{project.tech}</span>
+            <span class="year hud-text">{project.year}</span>
+          </Row>
+        </li>
+      )
+    })
+  }
+</ol>

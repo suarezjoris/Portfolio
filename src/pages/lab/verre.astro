@@ -1,0 +1,424 @@
+---
+import Demo from '../../layouts/Demo.astro'
+import '@fontsource/instrument-serif'
+import '@fontsource/instrument-serif/400-italic.css'
+import '@fontsource-variable/inter'
+
+const dock = ['Accueil', 'Travaux', 'Blog', 'À propos', 'Contact']
+
+// Projets de démonstration : textes à réécrire par Joris.
+const tiles = [
+  {
+    size: 'big',
+    kicker: 'Projet phare',
+    title: 'Kindance',
+    text: 'Jeu de danse full body sur Kinect. Le corps entier comme manette.',
+    tags: ['Kinect', 'Jeu', 'Motion'],
+  },
+  {
+    kicker: 'Outil',
+    title: 'Tetra',
+    text: 'Agent de code qui tourne en local, avec son appli de bureau.',
+    tags: ['Rust', 'LLM local'],
+  },
+  {
+    kicker: 'Hardware',
+    title: 'Shadow-S',
+    text: "Pilote Linux pour l’écran d’un clavier, firmware décortiqué.",
+    tags: ['Linux', 'GTK4'],
+  },
+  {
+    size: 'wide',
+    kicker: 'Produit',
+    title: 'DiagPC',
+    text: 'Clé USB de diagnostic PC pour les boutiques de réparation.',
+    tags: ['C#', 'Linux', 'Web'],
+  },
+]
+---
+
+<Demo title="Verre · Lab · Joris Suarez">
+  <main class="b">
+    <section class="hero" data-hero>
+      <canvas class="stage" data-stage aria-hidden="true"></canvas>
+      <h1 class="sr-only">Joris Suarez, développeur fullstack</h1>
+
+      <div class="glass card info" data-fade>
+        <strong>Développeur fullstack</strong>
+        <span>Lyon · depuis 2017</span>
+      </div>
+      <div class="glass card dispo" data-fade><i></i>Disponible · freelance, remote</div>
+
+      <p class="tagline" data-fade>Je construis le rare, <em>pas le banal.</em></p>
+    </section>
+
+    <nav class="glass dock" aria-label="Navigation principale">
+      {dock.map((label, i) => <a href="#" aria-current={i === 0 ? 'page' : undefined}>{label}</a>)}
+    </nav>
+
+    <section class="bento">
+      <h2>Travaux <em>choisis</em></h2>
+      <div class="grid">
+        {
+          tiles.map((tile) => (
+            <article class:list={['glass', 'tile', tile.size]} data-tile>
+              <span class="kicker">{tile.kicker}</span>
+              <div>
+                <h3>{tile.title}</h3>
+                <p>{tile.text}</p>
+              </div>
+              <div class="tags">
+                {tile.tags.map((tag) => <span>{tag}</span>)}
+              </div>
+            </article>
+          ))
+        }
+        <article class="glass tile full contact" data-tile>
+          <h3>Un projet en tête ? <em>Parlons-en.</em></h3>
+          <a class="cta" href="#">Me contacter</a>
+        </article>
+      </div>
+    </section>
+  </main>
+</Demo>
+
+<script>
+  import { initVerre } from '../../scripts/scenes/verre'
+  initVerre()
+</script>
+
+<style>
+  .b {
+    --bg: #06060a;
+    --violet: #6d4cff;
+    --teal: #11c5b5;
+    background: var(--bg);
+    color: #f2f2f7;
+    font-family: 'Inter Variable', system-ui, sans-serif;
+  }
+
+  .glass {
+    background: rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 24px 60px -24px rgb(0 0 0 / 0.7);
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero.no-webgl {
+    background:
+      radial-gradient(circle at 25% 30%, rgb(109 76 255 / 0.5), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgb(17 197 181 / 0.35), transparent 40%),
+      var(--bg);
+  }
+
+  .card {
+    position: absolute;
+    top: clamp(64px, 10vh, 96px);
+    z-index: 2;
+    padding: 14px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .info {
+    left: clamp(16px, 3vw, 40px);
+  }
+
+  .info strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  .info span {
+    color: rgb(255 255 255 / 0.6);
+  }
+
+  .dispo {
+    right: clamp(16px, 3vw, 40px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dispo i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 4px rgb(52 211 153 / 0.2);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 7px rgb(52 211 153 / 0.05);
+    }
+  }
+
+  .tagline {
+    position: absolute;
+    bottom: clamp(96px, 12vh, 128px);
+    left: 50%;
+    z-index: 2;
+    width: min(90vw, 30ch);
+    translate: -50% 0;
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  em {
+    font-style: italic;
+    color: #c9bfff;
+  }
+
+  /* Dock façon macOS, avec effet loupe sur les voisins. */
+  .dock {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    z-index: 90;
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 22px;
+    translate: -50% 0;
+  }
+
+  .dock a {
+    display: grid;
+    place-items: center;
+    height: 42px;
+    padding: 0 15px;
+    border-radius: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transform-origin: bottom center;
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 0.2s;
+  }
+
+  .dock a[aria-current='page'] {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .dock a:hover,
+  .dock a:focus-visible {
+    background: rgb(255 255 255 / 0.12);
+    transform: translateY(-5px) scale(1.16);
+  }
+
+  .dock a:has(+ a:hover),
+  .dock a:hover + a {
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  /* ---------- Bento ---------- */
+  .bento {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding: 16vh clamp(16px, 5vw, 80px);
+  }
+
+  .bento::before,
+  .bento::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 60vw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.5;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+
+  .bento::before {
+    top: -10%;
+    left: -15%;
+    background: var(--violet);
+  }
+
+  .bento::after {
+    right: -15%;
+    bottom: -20%;
+    background: var(--teal);
+    animation-delay: -9s;
+  }
+
+  @keyframes drift {
+    to {
+      transform: translate(12vw, 8vh) scale(1.15);
+    }
+  }
+
+  h2 {
+    margin-bottom: 6vh;
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 6vw, 5.5rem);
+    line-height: 1;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: minmax(200px, auto);
+    gap: 16px;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    border-radius: 28px;
+  }
+
+  .tile.big {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .tile.wide {
+    grid-column: span 2;
+  }
+
+  .tile.full {
+    grid-column: 1 / -1;
+  }
+
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.55);
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(1.9rem, 3vw, 2.9rem);
+    line-height: 1.05;
+  }
+
+  .big h3 {
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+  }
+
+  .tile p {
+    max-width: 38ch;
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tags span {
+    padding: 4px 10px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 999px;
+    font-size: 12px;
+  }
+
+  .contact {
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+  }
+
+  .contact h3 {
+    margin: 0;
+  }
+
+  .cta {
+    flex-shrink: 0;
+    padding: 14px 22px;
+    border-radius: 999px;
+    background: #f2f2f7;
+    color: #0b0b0f;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s;
+  }
+
+  .cta:hover,
+  .cta:focus-visible {
+    transform: scale(1.04);
+  }
+
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tile.big,
+    .tile.wide {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    .contact {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .card {
+      top: 56px;
+      font-size: 12px;
+    }
+
+    .dispo {
+      top: 128px;
+      right: auto;
+      left: clamp(16px, 3vw, 40px);
+    }
+
+    .tagline {
+      bottom: 92px;
+    }
+
+    .dock a {
+      height: 38px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+  }
+</style>
